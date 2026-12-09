@@ -1,0 +1,14 @@
+# Configuration locale et certificats (générés, jamais versionnés)
+lab.env
+tls/out/
+*.key
+*.pem
+*.csr
+*.srl
+# Sauvegardes de la base
+backups/
+# Vagrant et Packer
+.vagrant/
+packer/output/
+packer/packer_cache/
+*.box

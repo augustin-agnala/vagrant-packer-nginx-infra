@@ -1,0 +1,34 @@
+// Du fichier ISO au labo vérifié : Packer, certificats, Vagrant, provisionnement, tests
+digraph construction {
+  graph [rankdir=TB, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.4, ranksep=0.5, splines=spline, pad=0.3, newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Inter", fontsize=12, color="#334155", fillcolor="#F1F5F9", penwidth=1.1, margin="0.16,0.10"];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=11, fontcolor="#334155"];
+
+  subgraph cluster_packer {
+    label="1. packer build (une fois)"; labeljust=l; color="#94A3B8"; penwidth=0.8; fontname="Inter"; fontsize=12; style="rounded";
+    iso  [label="ISO netinst Debian 12\nsomme SHA-256 vérifiée", fillcolor="#FEF3C7"];
+    pre  [label="Installation automatique\npreseed.cfg servi en HTTP"];
+    scr  [label="Scripts : base, compte vagrant,\nadditions VirtualBox, nettoyage"];
+    box  [label="Box lab/debian12", fillcolor="#FEF3C7"];
+    iso -> pre -> scr -> box;
+  }
+
+  certs [label="2. tls/gen-certs.sh (hôte)\nautorité de labo + certificat\nSAN DNS et IP, hors dépôt", fillcolor="#E0F2FE"];
+
+  subgraph cluster_vagrant {
+    label="3. vagrant up (lab.env)"; labeljust=r; color="#94A3B8"; penwidth=0.8; fontname="Inter"; fontsize=12; style="rounded";
+    common [label="common.sh\npare-feu ufw, fuseau"];
+    db     [label="db.sh\nMariaDB, comptes, cron de sauvegarde", fillcolor="#DCFCE7"];
+    web    [label="web.sh (web1..N)\nApache + PHP, identifiants hors code", fillcolor="#DCFCE7"];
+    proxy  [label="proxy.sh\nNginx TLS, upstream généré", fillcolor="#DCFCE7"];
+    common -> db -> web -> proxy;
+  }
+
+  smoke [label="4. tests/smoke.sh\nredirection, TLS, HSTS, base,\nrépartition, isolement de la base"];
+
+  box -> common [lhead=cluster_vagrant];
+  certs -> proxy [label=" copiés dans la VM"];
+  proxy -> smoke;
+
+  { rank=same; box; certs; }
+}
